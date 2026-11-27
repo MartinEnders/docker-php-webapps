@@ -1,48 +1,38 @@
-FROM php:7.4-apache
+FROM docker.io/library/php:8.4-apache
 
-# RUN-Commands are based on the following repository: https://hub.docker.com/r/easyengine/php7.4/dockerfile
+# Based on https://hub.docker.com/r/easyengine/php7.4/dockerfile, updated for PHP 8.4 / Debian Trixie
 RUN set -ex; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
-    	    imagemagick \
-	    less \
-	    mariadb-client msmtp \
-	    libc-client-dev \
-	    libfreetype6-dev \
-	    libjpeg-dev \
-	    libjpeg62-turbo-dev \
-	    libkrb5-dev \
-	    libmagickwand-dev \
-	    libmcrypt-dev \
-	    libmemcached-dev \
-	    libxml2-dev \
-	    libpng-dev \
-	    libzip-dev \
-	    libssl-dev \
-	    unzip \
-	    vim \
-	    zip
-
-RUN pecl install imagick; \
-    pecl install memcached; \
-    pecl install mcrypt-1.0.3; \
-    pecl install redis; \
-    docker-php-ext-configure gd --enable-gd-native-ttf --with-freetype-dir=/usr/include/freetype2 --with-png-dir=/usr/include --with-jpeg-dir=/usr/include \
-    docker-php-ext-configure zip --with-libzip; \
-    docker-php-ext-install gd; \
-    PHP_OPENSSL=yes docker-php-ext-configure imap --with-kerberos --with-imap-ssl; \
-    echo "extension=memcached.so" >> /usr/local/etc/php/conf.d/memcached.ini; \
-    docker-php-ext-install imap; \
-    docker-php-ext-install mysqli; \
-    docker-php-ext-install opcache; \
-    docker-php-ext-install soap; \
-    docker-php-ext-install zip; \
-    docker-php-ext-install exif; \
-    docker-php-ext-enable imagick mcrypt redis; \
-    docker-php-ext-install bcmath; \
+        imagemagick \
+        less \
+        mariadb-client \
+        msmtp \
+        libfreetype6-dev \
+        libjpeg-dev \
+        libjpeg62-turbo-dev \
+        libmagickwand-dev \
+        libmemcached-dev \
+        libxml2-dev \
+        libpng-dev \
+        libzip-dev \
+        libssl-dev \
+        unzip \
+        vim \
+        zip; \
+    pecl install imagick memcached redis; \
+    docker-php-ext-configure gd --with-freetype --with-jpeg; \
+    docker-php-ext-install -j"$(nproc)" \
+        bcmath \
+        exif \
+        gd \
+        mysqli \
+        opcache \
+        soap \
+        zip; \
+    docker-php-ext-enable imagick memcached redis; \
     apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false; \
-    rm -rf /var/lib/apt/lists/*;
-
+    rm -rf /var/lib/apt/lists/*
 
 COPY config-files/file-upload-limits.ini /usr/local/etc/php/conf.d/
 
