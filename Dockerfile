@@ -34,6 +34,11 @@ RUN set -ex; \
     apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false; \
     rm -rf /var/lib/apt/lists/*
 
+# Produktions-php.ini: ohne php.ini gilt display_errors=On, Besucher sehen dann
+# PHP-Fehlermeldungen samt Serverpfaden. Fehler landen stattdessen im Container-Log.
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY config-files/production-overrides.ini /usr/local/etc/php/conf.d/
+
 COPY config-files/file-upload-limits.ini /usr/local/etc/php/conf.d/
 
 RUN a2enmod rewrite
